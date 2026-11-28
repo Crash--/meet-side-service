@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- `@linagora/rabbitmq-client` 0.7.2: the consumer comes back after a channel that fails while subscriptions are restored, instead of staying disconnected
+- `/healthz` answers 503 once the RabbitMQ connection has been down for more than 10 minutes, so the liveness probe restarts a stuck pod
+
 ## 0.2.0
 
 - Renamed to meet-side-service: image `ghcr.io/linagora/meet-side-service`, metrics prefixed `mss_`
