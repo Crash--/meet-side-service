@@ -11,7 +11,12 @@ import { createMetrics } from '../../../src/metrics.js';
 
 const published = 1_758_448_800; // 2025-09-21T10:00:00Z
 const publishedIso = '2025-09-21T10:00:00.000Z';
-const properties: RabbitMQMessageProperties = { headers: {}, timestamp: published };
+const properties: RabbitMQMessageProperties = {
+  exchange: 'b2b',
+  routingKey: 'domain.user.deleted',
+  headers: {},
+  timestamp: published,
+};
 
 const makeLinto = (ignored = false) => ({
   putUser: vi.fn().mockResolvedValue({ ignored }),

@@ -31,6 +31,11 @@ export const createHealthServer = ({
       server = createServer(async (req, res) => {
         try {
           if (req.url === '/healthz') {
+            if (!consumer.isAlive()) {
+              res.writeHead(503, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ status: 'not_alive', reason: 'rabbitmq_disconnected' }));
+              return;
+            }
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ status: 'ok' }));
             return;

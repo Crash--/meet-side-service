@@ -9,5 +9,7 @@ export default defineConfig({
     typecheck: {
       tsconfig: './tsconfig.test.json',
     },
+    // Inlined so vi.mock('amqplib') reaches the client's own import.
+    server: { deps: { inline: ['@linagora/rabbitmq-client'] } },
   },
 });

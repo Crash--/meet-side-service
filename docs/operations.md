@@ -27,7 +27,7 @@ The user in `RABBITMQ_URL` needs:
 
 ### Liveness and readiness
 
-- `GET /healthz` — process is alive. Suitable for a basic restart probe.
+- `GET /healthz` — answers 503 once the RabbitMQ connection has been down for more than 10 minutes, so a client stuck disconnected gets restarted. A broker outage longer than that restarts the pod too; the restarted pod exits after 5 connection attempts 5 seconds apart, so it crash-loops until the broker is back, and can then wait up to 5 more minutes of CrashLoopBackOff before it starts again. A subscription that keeps failing to restore while the connection stays up does not fail this probe.
 - `GET /readyz` — the consumer is subscribed AND the broker connection is up AND PostgreSQL responds to `SELECT 1`. Returns 503 with a reason during reconnects, schema problems, or database outages.
 
 If `/readyz` flips to 503 for more than a minute or two, the service is not consuming messages and the queue is filling up. The reason field in the response points at the broken dependency.
