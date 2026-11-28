@@ -58,7 +58,6 @@ export const createConsumer = (deps: ConsumerDeps): Consumer => {
     // an outage from crash looping.
     initMaxAttempts: Infinity,
     hooks: {
-      onReconnect: (info) => liveness.reconnected(info),
       // The router reports the dead letters it causes; these are the client's.
       // The hook has no headers, so a replayed dead letter is labelled with the
       // default exchange rather than where it was first published.

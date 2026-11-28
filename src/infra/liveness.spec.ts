@@ -55,12 +55,4 @@ describe('createLiveness', () => {
     clock.connected = true;
     expect(liveness.isLive()).toBe(true);
   });
-
-  it('is not live while a reconnect left a subscription lost', () => {
-    const { liveness } = setup();
-    liveness.reconnected({ subscriptionsFailed: 1 });
-    expect(liveness.isLive()).toBe(false);
-    liveness.reconnected({ subscriptionsFailed: 0 });
-    expect(liveness.isLive()).toBe(true);
-  });
 });

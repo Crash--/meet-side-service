@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `@linagora/rabbitmq-client` 0.7.2: the client reconnects again when the channel is lost while subscriptions are being restored, and re-subscribes a consumer the broker cancelled, both without a restart
+- `/health/live` no longer fails on a subscription lost during a reconnect, since the client now restores it itself. It still fails when a handler hangs for 2 minutes or the broker stays unreachable for 10
+
 ## 0.3.0
 
 - Individual account deletions come from `auth` / `user.deleted` (queue `meet.user.deleted`), keyed by `internalEmail`, instead of `auth` / `user.deletion.requested`

@@ -69,7 +69,7 @@ read       ^(meet-side-service(\.dlq|\.dlx)?|meet\..*|settings|billing|b2b|auth)
 Both answer 200, or 503 when failing, on `HEALTH_PORT`.
 
 - `/health/ready`: the consumer is subscribed and the broker connection is up. It does not check the Meet database, whose outages are covered by the retries.
-- `/health/live`: fails when a handler has run for more than 2 minutes, when the broker has been unreachable for more than 10, or when a reconnect lost the subscription. A restart then recovers the process.
+- `/health/live`: fails when a handler has run for more than 2 minutes, or when the broker has been unreachable for more than 10. A restart then recovers the process. A subscription the client cannot restore while the connection stays up does not fail it: the client re-subscribes a consumer the broker cancelled, and if that keeps failing nothing signals it until the service reads `isConsuming()` (client 0.8.0, not released yet).
 
 `/healthz`, `/readyz` and `/metrics` also answer on `HEALTH_PORT`, for charts that still use them.
 
