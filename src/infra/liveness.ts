@@ -13,7 +13,6 @@ export const createLiveness = ({
 }) => {
   const running = new Map<object, number>();
   let disconnectedSince: number | undefined;
-  let subscriptionsLost = false;
 
   return {
     track:
@@ -28,14 +27,9 @@ export const createLiveness = ({
         }
       },
 
-    reconnected({ subscriptionsFailed }: { subscriptionsFailed: number }) {
-      subscriptionsLost = subscriptionsFailed > 0;
-    },
-
     isLive(): boolean {
       const at = now();
       disconnectedSince = isConnected() ? undefined : (disconnectedSince ?? at);
-      if (subscriptionsLost) return false;
       if (disconnectedSince !== undefined && at - disconnectedSince > disconnectedAfterMs) {
         return false;
       }
