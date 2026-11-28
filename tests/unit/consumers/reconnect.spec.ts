@@ -24,7 +24,7 @@ vi.mock('amqplib', () => ({ default: { connect: vi.fn().mockResolvedValue(connec
 
 import type { DbClient } from '../../../src/clients/db.js';
 import { loadConfig } from '../../../src/config.js';
-import { createConsumer } from '../../../src/consumers/index.js';
+import { createConsumer, type Consumer } from '../../../src/consumers/index.js';
 import { createMetrics } from '../../../src/metrics.js';
 
 const config = loadConfig({
@@ -38,17 +38,12 @@ function closeChannel() {
 }
 
 describe('consumer reconnection', () => {
-  beforeEach(() => {
+  let consumer: Consumer;
+  let onDelivery: (message: null) => void;
+
+  beforeEach(async () => {
     vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.clearAllMocks();
-  });
-
-  it('consumes again when a queue is missing while subscriptions are restored', async () => {
-    const consumer = createConsumer({
+    consumer = createConsumer({
       config,
       db: {} as DbClient,
       mapLanguage: () => null,
@@ -56,7 +51,17 @@ describe('consumer reconnection', () => {
       metrics: createMetrics(),
     });
     await consumer.start();
+    onDelivery = channel.consume.mock.calls[0]![1];
     channel.consume.mockClear();
+  });
+
+  afterEach(async () => {
+    await consumer.stop();
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('consumes again when a queue is missing while subscriptions are restored', async () => {
     // During a leader change the broker answers NOT_FOUND and closes the channel.
     channel.assertQueue.mockImplementationOnce(() => {
       closeChannel();
@@ -73,6 +78,16 @@ describe('consumer reconnection', () => {
     expect(channel.consume).toHaveBeenCalledWith(config.RABBITMQ_QUEUE, expect.any(Function), {
       noAck: false,
     });
-    await consumer.stop();
+  });
+
+  it('consumes again when the broker cancels the consumer', async () => {
+    // The broker cancels a consumer by calling it with null.
+    onDelivery(null);
+    await vi.advanceTimersByTimeAsync(61_000);
+
+    expect(channel.consume).toHaveBeenCalledTimes(1);
+    expect(channel.consume).toHaveBeenCalledWith(config.RABBITMQ_QUEUE, expect.any(Function), {
+      noAck: false,
+    });
   });
 });
