@@ -69,6 +69,7 @@ describe('consumer reconnection', () => {
     await vi.advanceTimersByTimeAsync(61_000);
 
     expect(consumer.isReady()).toBe(true);
+    expect(consumer.isAlive()).toBe(true);
     expect(channel.consume).toHaveBeenCalledWith(config.RABBITMQ_QUEUE, expect.any(Function), {
       noAck: false,
     });

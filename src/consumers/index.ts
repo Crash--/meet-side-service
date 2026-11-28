@@ -2,6 +2,7 @@ import { RabbitMQClient } from '@linagora/rabbitmq-client';
 import type { LintoClient } from '../clients/linto.js';
 import type { Config } from '../config.js';
 import type { Logger } from '../logger.js';
+import { createLiveness } from '../liveness.js';
 import { entitlementBindings, handleEntitlement } from './entitlements.js';
 import { handleMessage, type HandlerDeps } from './settings.js';
 
@@ -9,6 +10,7 @@ export interface Consumer {
   start(): Promise<void>;
   stop(): Promise<void>;
   isReady(): boolean;
+  isAlive(): boolean;
 }
 
 export interface ConsumerDeps extends HandlerDeps {
@@ -18,6 +20,8 @@ export interface ConsumerDeps extends HandlerDeps {
   // neither declared nor consumed.
   linto?: LintoClient;
 }
+
+const LIVENESS_GRACE_MS = 10 * 60_000;
 
 export const createConsumer = (deps: ConsumerDeps): Consumer => {
   const { config, logger } = deps;
@@ -30,6 +34,7 @@ export const createConsumer = (deps: ConsumerDeps): Consumer => {
     closeTimeout: config.SHUTDOWN_TIMEOUT_MS,
     logger,
   });
+  const isAlive = createLiveness(() => client.isConnected(), LIVENESS_GRACE_MS);
 
   return {
     async start() {
@@ -86,5 +91,6 @@ export const createConsumer = (deps: ConsumerDeps): Consumer => {
     isReady() {
       return subscribed && client.isConnected();
     },
+    isAlive,
   };
 };
